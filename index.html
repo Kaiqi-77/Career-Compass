@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RMIT Assignment Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f5f5f3; --bg3: #efede6;
+    --text: #1a1a1a; --text2: #666660; --text3: #999990;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.25);
+    --info-bg: #e6f1fb; --info-text: #0c447c; --info-border: rgba(24,95,165,0.4);
+    --success-bg: #eaf3de; --success-text: #27500a;
+    --warn-bg: #faeeda; --warn-text: #633806;
+    --danger-bg: #fcebeb; --danger-text: #791f1f;
+    --purple-bg: #eeedfe; --purple-text: #3c3489;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; color: var(--text); background: var(--bg3); min-height: 100vh; padding: 1.5rem; }
+  .container { max-width: 780px; margin: 0 auto; }
+  .app-header { margin-bottom: 1.5rem; }
+  .app-title { font-size: 20px; font-weight: 500; }
+  .app-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .tab-bar { display: flex; gap: 4px; border-bottom: 0.5px solid var(--border); margin-bottom: 1.25rem; }
+  .tab { padding: 8px 16px; font-size: 13px; cursor: pointer; border: none; background: transparent; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.active { color: var(--text); border-bottom: 2px solid var(--text); font-weight: 500; }
+  .section { margin-bottom: 1.1rem; }
+  .lbl { font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); font-size: 14px; color: var(--text); background: var(--bg); outline: none; font-family: inherit; }
+  input:focus, select:focus, textarea:focus { border-color: var(--info-border); box-shadow: 0 0 0 3px rgba(24,95,165,0.1); }
+  textarea { min-height: 65px; resize: vertical; }
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row input[type=range] { flex: 1; }
+  .slider-val { font-size: 13px; font-weight: 500; min-width: 70px; text-align: right; }
+  button { padding: 9px 18px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: transparent; color: var(--text); font-size: 14px; cursor: pointer; font-family: inherit; }
+  button:hover { background: var(--bg2); }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn-primary:hover { opacity: 0.85; }
+  .asgn-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--radius); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .badge-ok { background: var(--success-bg); color: var(--success-text); }
+  .badge-info { background: var(--info-bg); color: var(--info-text); }
+  .progress-wrap { background: var(--bg2); border-radius: 4px; height: 5px; margin: 8px 0 6px; }
+  .progress-fill { height: 5px; border-radius: 4px; }
+  .asgn-meta { display: flex; gap: 12px; font-size: 12px; color: var(--text2); flex-wrap: wrap; }
+  .empty { text-align: center; padding: 2.5rem; color: var(--text2); font-size: 14px; }
+  .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat { background: var(--bg2); border-radius: var(--radius); padding: .75rem 1rem; }
+  .stat-n { font-size: 22px; font-weight: 500; }
+  .stat-l { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 16px; padding: 2px 4px; }
+  .del-btn:hover { color: var(--danger-text); }
+  .ai-block { background: var(--bg2); border-radius: var(--radius); padding: .75rem 1rem; font-size: 13px; color: var(--text2); margin-top: 10px; line-height: 1.7; }
+  .cal-wrap { margin-top: 12px; border-top: 0.5px solid var(--border); padding-top: 12px; }
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cal-month { font-size: 13px; font-weight: 500; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+  .cal-dow { font-size: 11px; color: var(--text2); text-align: center; padding: 3px 0; }
+  .cal-day { min-height: 52px; border-radius: var(--radius); padding: 4px; border: 0.5px solid transparent; font-size: 11px; }
+  .cal-day.in-month { border-color: var(--border); background: var(--bg); }
+  .cal-day.other-month { opacity: 0.25; }
+  .cal-day.is-today { border-color: var(--info-border); background: var(--info-bg); }
+  .cal-day.is-due { border-color: rgba(162,45,45,0.4); background: var(--danger-bg); }
+  .cal-day-num { font-size: 11px; font-weight: 500; color: var(--text2); margin-bottom: 2px; }
+  .cal-day.is-today .cal-day-num { color: var(--info-text); }
+  .cal-day.is-due .cal-day-num { color: var(--danger-text); }
+  .cal-pill { font-size: 10px; border-radius: 3px; padding: 1px 4px; margin-bottom: 2px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .timeline { margin-top: 12px; border-top: 0.5px solid var(--border); padding-top: 12px; }
+  .tl-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--border); align-items: flex-start; }
+  .tl-row:last-child { border-bottom: none; }
+  .tl-date-col { min-width: 90px; }
+  .tl-date { font-size: 12px; font-weight: 500; }
+  .tl-dow { font-size: 11px; color: var(--text2); }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  .tl-body { flex: 1; }
+  .tl-task { font-size: 13px; font-weight: 500; margin: 3px 0 2px; }
+  .tl-tip { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  @keyframes dots { 0%{content:'.';}50%{content:'..';}100%{content:'...';} }
+  .loading-dots::after { content:'...'; animation: dots 1s infinite; }
+  @media(max-width:520px){ .row2,.row3{grid-template-columns:1fr;} .stat-row{grid-template-columns:repeat(3,1fr);} }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="app-header">
+    <div class="app-title"><i class="ti ti-notebook" aria-hidden="true" style="vertical-align:-3px;margin-right:8px;"></i>RMIT Assignment Tracker</div>
+    <div class="app-sub">添加作业 → 自动生成分阶段计划 + 日历视图 + AI 个性化建议</div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab" onclick="switchTab('add')">+ 添加作业</button>
+  </div>
+
+  <div id="tab-dashboard">
+    <div class="stat-row">
+      <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">总作业数</div></div>
+      <div class="stat"><div class="stat-n" id="s-urgent" style="color:#a32d2d">0</div><div class="stat-l">本周到期</div></div>
+      <div class="stat"><div class="stat-n" id="s-avg" style="color:#0c447c">—</div><div class="stat-l">平均进度</div></div>
+    </div>
+    <div id="card-list"><div class="empty"><i class="ti ti-notebook" aria-hidden="true" style="font-size:28px;display:block;margin-bottom:8px;"></i>还没有作业——点击上方添加第一个</div></div>
+  </div>
+
+  <div id="tab-add" style="display:none;">
+    <div class="section"><div class="row2">
+      <div><div class="lbl">课程名称</div><input type="text" id="f-course" placeholder="e.g. ATS3192 Media Studies" /></div>
+      <div><div class="lbl">作业标题</div><input type="text" id="f-title" placeholder="e.g. Group Video" /></div>
+    </div></div>
+    <div class="section"><div class="lbl">任务描述与要求</div><textarea id="f-desc" placeholder="简要描述作业要求（类型、字数、格式等）…"></textarea></div>
+    <div class="section"><div class="row3">
+      <div><div class="lbl">开始日期</div><input type="date" id="f-start" /></div>
+      <div><div class="lbl">截止日期</div><input type="date" id="f-due" /></div>
+      <div><div class="lbl">作业占比 (%)</div><input type="number" id="f-weight" min="1" max="100" placeholder="e.g. 30" /></div>
+    </div></div>
+    <div class="section">
+      <div class="lbl">掌握程度</div>
+      <div class="slider-row">
+        <span style="font-size:12px;color:var(--text2);">Beginner</span>
+        <input type="range" id="f-mastery" min="1" max="5" step="1" value="3" oninput="document.getElementById('mastery-out').textContent=masteryLabel(this.value)" />
+        <span style="font-size:12px;color:var(--text2);">Expert</span>
+        <span class="slider-val" id="mastery-out">Familiar</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="lbl">当前完成进度 (%)</div>
+      <div class="slider-row">
+        <input type="range" id="f-progress" min="0" max="100" step="5" value="0" oninput="document.getElementById('progress-out').textContent=this.value+'%'" />
+        <span class="slider-val" id="progress-out">0%</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:.5rem;">
+      <button class="btn-primary" onclick="addAssignment()" style="flex:1;">保存并生成计划</button>
+      <button onclick="switchTab('dashboard')" style="color:var(--text2);">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let assignments=[];
+const today=new Date();today.setHours(0,0,0,0);
+const DOWS=['日','一','二','三','四','五','六'];
+const ANTHROPIC_API='https://api.anthropic.com/v1/messages';
+
+function masteryLabel(v){return['','Beginner','Basic','Familiar','Proficient','Expert'][+v];}
+function fmt(d){return d.toISOString().split('T')[0];}
+function parseD(s){const d=new Date(s);d.setHours(0,0,0,0);return d;}
+function daysLeft(due){return Math.ceil((due-today)/(1000*60*60*24));}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+
+const PHASE_COLORS={
+  '理解':'#EEEDFE|#3C3489','学习':'#E6F1FB|#0C447C','分析':'#EEEDFE|#3C3489',
+  '起草':'#EAF3DE|#27500A','完善':'#FAEEDA|#633806','收尾':'#FCEBEB|#791F1F',
+};
+function pStyle(p){return(PHASE_COLORS[p]||'#F1EFE8|#444441').split('|');}
+const DOT={done:'#639922',today:'#378ADD',soon:'#BA7517',future:'#aaa'};
+
+function buildSteps(a){
+  const startD=a.start?parseD(a.start):today;
+  const dueD=parseD(a.due);
+  const total=Math.max(1,Math.ceil((dueD-startD)/(1000*60*60*24)));
+  const rem=Math.max(0,100-a.progress);
+  const m=a.mastery;
+  let phases=m<=2?[
+    {phase:'理解',ratio:.15,label:'精读要求，梳理知识点',tip:'列出不熟悉的概念，逐一搞清楚'},
+    {phase:'学习',ratio:.20,label:'补充学习 & 收集资料',tip:'查讲义、教材或视频，做好笔记'},
+    {phase:'起草',ratio:.30,label:'完成核心内容 / 初稿',tip:'先完成再完善，不追求完美'},
+    {phase:'完善',ratio:.25,label:'修改深化，对照评分点',tip:'逐项检查评分标准，补充细节'},
+    {phase:'收尾',ratio:.10,label:'格式校对 & 最终检查',tip:'检查引用、格式、字数'},
+  ]:m<=3?[
+    {phase:'分析',ratio:.15,label:'梳理思路，制定框架',tip:'利用已有知识规划结构'},
+    {phase:'起草',ratio:.40,label:'输出主体内容 / 初稿',tip:'直接动手，保持输出节奏'},
+    {phase:'完善',ratio:.30,label:'修改完善，对照评分',tip:'重点检查逻辑和深度'},
+    {phase:'收尾',ratio:.15,label:'格式校对 & 提交准备',tip:'确认文件格式与提交方式'},
+  ]:[
+    {phase:'起草',ratio:.45,label:'快速产出初稿',tip:'发挥已有优势，专注核心论点'},
+    {phase:'完善',ratio:.35,label:'深化内容，提升质量',tip:'找亮点，拉开和普通答案的差距'},
+    {phase:'收尾',ratio:.20,label:'精修格式 & 提交',tip:'学术规范、引用格式仔细核对'},
+  ];
+  let cursor=new Date(Math.max(startD.getTime(),today.getTime()));
+  return phases.map(p=>{
+    const days=Math.max(1,Math.round(total*p.ratio*(rem/100)||1));
+    const date=new Date(cursor);
+    cursor=addDays(cursor,days);
+    const dl=daysLeft(date);
+    const status=date<today?'done':dl===0?'today':dl<=3?'soon':'future';
+    return{...p,date:fmt(date),status,days};
+  });
+}
+
+function renderCalendar(a){
+  const dueD=parseD(a.due);
+  const year=dueD.getFullYear(),month=dueD.getMonth();
+  const firstDay=new Date(year,month,1),lastDay=new Date(year,month+1,0);
+  const startOffset=firstDay.getDay();
+  const stepMap={};
+  if(a.plan)a.plan.forEach(s=>{(stepMap[s.date]=stepMap[s.date]||[]).push(s);});
+  const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let h=`<div class="cal-wrap"><div class="cal-header"><span class="cal-month">${MN[month]} ${year}</span></div><div class="cal-grid">`;
+  ['S','M','T','W','T','F','S'].forEach(d=>{h+=`<div class="cal-dow">${d}</div>`;});
+  for(let i=0;i<startOffset;i++)h+=`<div class="cal-day other-month"></div>`;
+  for(let d=1;d<=lastDay.getDate();d++){
+    const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isT=ds===fmt(today),isDue=ds===a.due;
+    const steps=stepMap[ds]||[];
+    let cls='cal-day in-month'+(isT?' is-today':'')+(isDue?' is-due':'');
+    h+=`<div class="${cls}"><div class="cal-day-num">${d}</div>`;
+    steps.forEach(s=>{const[bg,col]=pStyle(s.phase);h+=`<div class="cal-pill" style="background:${bg};color:${col}">${s.phase}</div>`;});
+    if(isDue)h+=`<div class="cal-pill" style="background:#fcebeb;color:#a32d2d;">截止</div>`;
+    h+=`</div>`;
+  }
+  const rem2=(startOffset+lastDay.getDate())%7;
+  if(rem2>0)for(let i=rem2;i<7;i++)h+=`<div class="cal-day other-month"></div>`;
+  h+=`</div></div>`;return h;
+}
+
+function renderTimeline(a){
+  if(!a.plan)return'';
+  let h=`<div class="timeline">`;
+  a.plan.forEach(s=>{
+    const d=parseD(s.date);
+    const dow=DOWS[d.getDay()];
+    const[bg,col]=pStyle(s.phase);
+    h+=`<div class="tl-row">
+      <div class="tl-date-col"><div class="tl-date">${s.date.slice(5)}</div><div class="tl-dow">周${dow} · ${s.days}天</div></div>
+      <div class="tl-dot" style="background:${DOT[s.status]||DOT.future};"></div>
+      <div class="tl-body">
+        <span class="badge" style="background:${bg};color:${col};font-size:10px;">${s.phase}</span>
+        <div class="tl-task">${s.label}</div>
+        <div class="tl-tip">${s.tip}</div>
+      </div>
+    </div>`;
+  });
+  return h+`</div>`;
+}
+
+function urgencyBadge(dl){
+  if(dl<0)return'<span class="badge badge-danger">已逾期</span>';
+  if(dl<=3)return`<span class="badge badge-danger">还剩 ${dl} 天</span>`;
+  if(dl<=7)return`<span class="badge badge-warn">还剩 ${dl} 天</span>`;
+  return`<span class="badge badge-ok">还剩 ${dl} 天</span>`;
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['dashboard','add'][i]===t));
+  document.getElementById('tab-dashboard').style.display=t==='dashboard'?'':'none';
+  document.getElementById('tab-add').style.display=t==='add'?'':'none';
+  if(t==='add')document.getElementById('f-start').value=fmt(today);
+}
+
+function addAssignment(){
+  const course=document.getElementById('f-course').value.trim();
+  const title=document.getElementById('f-title').value.trim();
+  if(!course||!title||!document.getElementById('f-due').value){alert('请填写课程名称、作业标题和截止日期。');return;}
+  const id=Date.now();
+  const a={id,course,title,
+    desc:document.getElementById('f-desc').value.trim(),
+    start:document.getElementById('f-start').value,
+    due:document.getElementById('f-due').value,
+    weight:document.getElementById('f-weight').value||'',
+    mastery:+document.getElementById('f-mastery').value,
+    progress:+document.getElementById('f-progress').value,
+    plan:null,aiAdvice:null,loading:true};
+  a.plan=buildSteps(a);
+  assignments.push(a);
+  switchTab('dashboard');renderDashboard();generateAI(id);
+}
+
+async function generateAI(id){
+  const a=assignments.find(x=>x.id===id);if(!a)return;
+  const ml=masteryLabel(a.mastery);
+  const prompt=`你是学习规划顾问。请为以下作业给出简洁的个性化建议（中文，≤180字）：
+课程：${a.course} | 作业：${a.title} | 描述：${a.desc||'无'} | 截止：${a.due} | 掌握：${ml} | 进度：${a.progress}%
+给出：① 2-3条核心学习策略 ② 最大风险提示 ③ 一句鼓励。每条用「·」开头，直接输出不要标题。`;
+  try{
+    const r=await fetch(ANTHROPIC_API,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    a.aiAdvice=(data.content||[]).map(c=>c.text||'').join('')||'暂无建议。';
+  }catch(e){a.aiAdvice='⚠️ AI 建议需要配置 Anthropic API Key 才能使用。';}
+  a.loading=false;renderDashboard();
+}
+
+function deleteAssignment(id){assignments=assignments.filter(a=>a.id!==id);renderDashboard();}
+
+function renderDashboard(){
+  const list=document.getElementById('card-list');
+  if(!assignments.length){
+    list.innerHTML='<div class="empty"><i class="ti ti-notebook" style="font-size:28px;display:block;margin-bottom:8px;"></i>还没有作业——点击上方添加第一个</div>';
+    ['s-total','s-urgent','s-avg'].forEach((id,i)=>document.getElementById(id).textContent=i===2?'—':'0');
+    return;
+  }
+  const urgent=assignments.filter(a=>{const dl=daysLeft(parseD(a.due));return dl>=0&&dl<=7;}).length;
+  const avg=Math.round(assignments.reduce((s,a)=>s+a.progress,0)/assignments.length);
+  document.getElementById('s-total').textContent=assignments.length;
+  document.getElementById('s-urgent').textContent=urgent;
+  document.getElementById('s-avg').textContent=avg+'%';
+  list.innerHTML=assignments.map(a=>{
+    const dl=daysLeft(parseD(a.due));
+    const barC=dl<0?'#a32d2d':dl<=7?'#ba7517':'#185fa5';
+    const aiHtml=a.loading
+      ?`<div class="ai-block"><i class="ti ti-sparkles" style="margin-right:5px;"></i>AI 正在生成个性化建议<span class="loading-dots"></span></div>`
+      :`<div class="ai-block"><i class="ti ti-sparkles" style="margin-right:5px;color:#185fa5;"></i>${(a.aiAdvice||'').replace(/\n/g,'<br>')}</div>`;
+    return`<div class="asgn-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div style="flex:1;"><div style="font-size:14px;font-weight:500;">${a.title}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">${a.course}${a.weight?' · 占比 '+a.weight+'%':''}</div></div>
+        <div style="display:flex;gap:6px;align-items:center;">${urgencyBadge(dl)}<button class="del-btn" onclick="deleteAssignment(${a.id})"><i class="ti ti-trash"></i></button></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${a.progress}%;background:${barC};"></div></div>
+      <div class="asgn-meta">
+        <span><i class="ti ti-calendar" style="vertical-align:-2px;margin-right:3px;"></i>截止 ${a.due}</span>
+        <span><i class="ti ti-chart-bar" style="vertical-align:-2px;margin-right:3px;"></i>进度 ${a.progress}%</span>
+        <span><i class="ti ti-brain" style="vertical-align:-2px;margin-right:3px;"></i>${masteryLabel(a.mastery)}</span>
+      </div>
+      ${aiHtml}${renderCalendar(a)}${renderTimeline(a)}
+    </div>`;
+  }).join('');
+}
+renderDashboard();
+</script>
+</body>
+</html>
